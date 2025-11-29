@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        body{
+            font-family: Arial,sans-serif;
+            margin: 0;
+            background-color: aqua;
+        }
+        #navbar{
+            background-color: blanchedalmond;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        #navbar h1{
+            margin: 0;
+            font-size: 1.5em;
+        }
+        #navbar select,#navbar button{
+            padding: 8px;
+            border: none;
+            border-radius: 4px;
+        }
+        #navbar button{
+            background-color: navajowhite;
+            color: white;
+            cursor: pointer;
+        }
+        #navbar button:hover{
+            background-color: palevioletred;
+        }
+        #main-layout{
+            display: flex;
+            min-height: calc(100vh-58px);
+        }
+        #sidebar{
+            width: 300px;
+            padding: 20px;
+            background-color: gray;
+            border-right: 1px solid seagreen;
+        }
+        #sidebar input,#sidebar select,#sidebar button{
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid darkorchid;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        #sidebar button[type="submit"]{
+            background-color: yellow;
+            color: white;
+            cursor: pointer;
+        }
+        #fleet-cards-container{
+            flex-grow: 1;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap:20px;
+            align-content: start;
+        }
+        .fleet-card{
+            background: white;
+            border: 1px solid firebrick;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            overflow: hidden;
+            text-align: center;
+        }
+        .fleet-card img{
+            width=100%;
+            height: 100px;
+            object-fit: cover;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+        .fleet-card button{
+            padding: 8px 12px;
+            margin: 4px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .fleet-card button:nth-child(1){background-color: lightcoral;color: white;}
+        .fleet-card button:nth-child(2){background-color: lightcoral;color: white;}
+        .fleet-card button:nth-child(3){background-color: lightcoral;color: white;}
+        .available-status{color: green;font-weight: bold;}
+        .unavailable-status{color: red;font-weight: bold;}
+        @media(max-width:1000px){
+            #fleet-cards-container{
+                grid-template-columns: repeat(2,1fr);
+            }
+        }
+        @media(max-width:768px){
+            #main-layout{
+                flex-direction: column;
+            }
+            #sidebar{
+                width: auto;
+                border-right: none;
+                border-bottom: 1px solid #ccc;
+            }
+            #fleet-cards-container{
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header id="navbar">
+        <h1>Fleet Dashboard</h1>
+        <label for="category-filter">Category:</label>
+        <select id="category-filter" onchange="applyFilters()">
+            <option value="All">All</option>
+            <option value="Auto">Auto</option>
+            <option value="Car">Car</option>
+            <option value="Truck">Truck</option>
+            <option value="Bus">Bus</option>
+        </select>
+        <label for "availability-filter">Availability:</label>
+        <select id="availability-filter" onchange="applyFilters()">
+            <option value="All">All</option>
+            <option value="Available">Available</option>
+            <option value="Unavailable">Unavailabale</option>
+        </select>
+        <button onclick="clearFilters()">Clear Filter</button>
+    </header>
+    <div id="main-layout">
+        <aside id="sidebar">
+            <h2>Add New Fleet</h2>
+            <form id="add-fleet-form">
+                <input type="text" id="reg-no" placeholder="Reg No of Vehicle" required>
+                <select id="category" required>
+                    <option value="Auto">Auto</option>
+                    <option value="Car">Car</option>
+                    <option value="Truck">Truck</option>
+                    <option value="Bus">Bus</option>
+                </select>
+                <input type="text" id="driver-name" placeholder="Driver Name" required>
+                <label for="is-available">Available</label>
+                <select id="is-available" required>
+                    <option value="Available">Available</option>
+                    <option value="Unavailable">Unavailable</option>
+                </select>
+                <button type="submit">Add Fleet</button>
+            </form>
+        </aside>
+        <main id="fleet-cards-container">
+    
+        </main>
+    </div>
+    <script>
+        let fleetData=JSON.parse(localStorage.getItem('fleetData'))||[];
+        const SAMPLE_IMG="";
+        function saveFleetData(){
+            localStorage.setItem('fleetData',JSON.stringify(fleetData));
+        }
+        function renderFleetCards(dataToRender){
+            const container=document.getElementById('fleet-cards-container');
+            if(!container) return;
+            container.innerHTML='';
+            dataToRender.array.forEach((vehicle,index)=>{
+                const card=document.createElement('div');
+                card.classList.add('fleet-card');
+                const originalIndex=fleetData.findIndex(item=>
+                    item.regNo===vehicle.regNo &&
+                    item.category===vehicle.category &&
+                    item.driverName===vehicle.driverName
+                );
+                const availabilityClass=vehicle.availability==='Available'?'available-status':'unavailable-status';
+                card.innerHTML=`
+                  <img src="${SAMPLE_IMG}" alt="Vehicle Image">
+                  <h3>Reg No:${vehicle.regNo}</h3>
+                  <p><strong>Category:</strong>${vehicle.category}</p>
+                  <p><strong>Driver:</strong><span class="driver-name">${vehicle.driverName}</span></p>
+                  <p><strong>Status:</strong><span class="${availabilityClass}">${vehicle.availability}</span></p>
+                  <div class="card-actions">
+                    <button onclick="updateDriver(${originalIndex})">Update Driver</button>
+                    <button onclick="changeAvailability(${originalIndex})">Change availibility</button>
+                    <button onclick="deleteVehicle(${originalIndex})">Delete Vehicle</button>
+                  </div>
+                `;
+                container.appendChild(card);
+                }
+
+            });
+        }
+        document.getElementById('add-fleet-form').addEventListener('submit',function(event){
+            event.preventDefault();
+            const regNo=document.getElementById('reg-no').value.trim();
+            const category=document.getElementById('category').value.trim();
+            const driverName=document.getElementById('driver-name').value.trim();
+            const availability=document.getElementById('is-available').value;
+            if(!regNo||!category||!driverName||!availability){
+                alter("Required fields should not be empty");
+                return;
+            }
+            const newVehicle={regNo,category,driverName,availability};
+            fleetData.push(newVehicle);
+            saveFleetData();
+            applyFilters();
+            this.reset();
+
+        });
+        function updateDriver(index){
+            const newName=prompt("Enter new driver name");
+            if(newName===null){
+                return;
+            }
+            const trimmedName=newName.trim();
+            if(trimmedName===" "){
+                alert("Driver name cannot be empty");
+                return;
+            }
+            fleetData[index].driverName=trimmedName;
+            saveFleetData();
+            applyFilters();
+        }
+        function changeAvailability(index){
+            const currentStatus=fleetData[index].availability;
+            fleetData[index].availability=
+               currentStatus==='Available'?'Unavailable':'Available';
+            saveFleetData();
+            applyFilters();
+        }
+        function deleteVehicle(index){
+            const isConfirmed=confirm(`Are you sure you want to delete thr vehicle with Reg No:${fleetData[index].regNo}?`);
+            if(isConfirmed){
+                fleetData.splice(index,1);
+                saveFleetData();
+                applyFilters();
+            }
+            function applyFilters(){
+                const categoryFilter=document.getElementById('category-filter').value;
+                const availabilityFilter=document.getElementById('availability-filter').value;
+                const filteredData=fleetData.filter(vehicle=>{
+                    const matchescategory=categoryFilter==='All'||vehicle.category===categoryFilter;
+                    const matchesAvailability=availabilityFilter==='All'||vehicle.availability===availabilityFilter;
+                    return matchescategory && matchesAvailability;
+
+                });
+                renderFleetCards(filteredData);
+            }
+            function clearFilters(){
+                document.getElementById('category-filter').value='All';
+                document.getElementById('availability-filter').value='All';
+                renderFleetCards(fleetData);
+
+            }
+            window.onload=()=>applyFilters();
+
+        }
+
+    </script>
+</body>
+</html>

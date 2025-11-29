@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fleet Management Login</title>
+    <style>
+        body{
+            font-family: Arial,sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: antiquewhite;
+        }
+        #login-container{
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 300px;
+            text-align: center;
+        }
+        input,button{
+            width: 100%;
+            padding: 10px;
+            margin: 10px,0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button{
+            background-color: bisque;
+            color: white;
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: azure;
+        }
+    </style>
+</head>
+<body>
+    <div id="login-container">
+        <h2>Admin Login</h2>
+        <form id="login-form">
+            <input type="email" id="email" placeholder="Email(admin@gmail.com)" required>
+            <input type="password" id="password" placeholder="Password(admin374)" required>
+            <button type="submit">Login</button>
+        </form>
+    </div>
+    <script>
+        document.getElementById('login-form').addEventListener(submit,function(event){
+            event.preventDefault();
+            const email=document.getElementById('email').value.trim();
+            const password=document.getElementById('password').value.trim();
+            const validEmail="admin@gmail.com";
+            const validPassword="admin374";
+            if(email==validEmail && password==validPassword){
+                alert("Login success");
+                window.location.href="admin.html";
+            }
+            else{
+                alert("Wrong Email or Password");
+            }
+        });
+    </script>
+</body>
+</html>
